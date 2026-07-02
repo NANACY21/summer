@@ -23,7 +23,7 @@
    该控制台也可以定期统计问题次数是否变少。
 2. `故障诊断+调优环节`：
    1. `sql慢`：
-      可以结合业务/数据走势 分析慢的原因从而进行`explain分析、sql写法优化、索引优化、以及其他方面优化`
+      可以结合业务/数据走势 分析慢的原因从而进行`explain分析、sql写法优化、索引优化、以及架构优化(冷热数据、读写分离)`
       [sql慢监控+诊断+调优](../mysql/analysis.md)
    2. `接口慢`：
       可能是系统故障(慢sql、fullgc、cpu高、网络异常、服务宕机、内存占用过高、连接池满了)或需要调优
@@ -62,7 +62,7 @@
     4. 网络问题
     5. 磁盘 I/O 压力
 
-总结：cpu高排查命令：arthas thread -n、jstat，cpu高原因：死循环、内存泄漏等
+极简排查方式：cpu高排查命令：arthas thread -n、jstat。cpu高原因：死循环、内存泄漏等
 
 
 #### 分布式系统全身检查
@@ -72,21 +72,35 @@
 4. 日志关联：结合应用日志、数据库日志、系统日志，分析请求链中的耗时环节
 
 
-#### 线上出现OOM怎么排查定位
-1. 出现超时 服务停止 服务挂掉 接口无法访问这些症状时考虑可能OOM
-2. `定位出现OOM的进程`：
-    1. OS日志
-    2. 微服务的日志
-    3. top命令查看各个进程内存占用情况
-3. `模拟OOM`写一个循环 不停add元素到list 而且不使用该list
-4. 使用Java VisualVM分析 有一个visual GC插件 安装/激活该插件 看到堆空间使用情况
-5. dump堆信息：会生成一个.hprof快照文件
-6. 安装好MAT后 使用MAT分析hprof文件 能帮助定位问题 定位代码位置
-7. 在服务器上获取堆内存dump文件：jmap -dump:format=b,file= <filename.hprof> <pid>
-   自动生成堆内存dump文件：-XX:+HeapDumpOnOutOfMemoryError  -XX:HeapDumpPath=heap/heapdump.hprof
-8. 检查代码内存泄露、大对象等
-9. 检查jvm进程堆内存大小是否合理
-10. 系统运行全局监控工具
+#### 线上OOM如何排查
+场景：接口超时或无法访问、别的请求打到该jvm实例超时、服务宕机
+1. `定位出现OOM的进程`：
+   1. OS日志
+   2. 微服务的日志
+   3. top命令查看各个进程内存占用情况
+   4. 查看链路监控工具 SkyWalking
+2. 定位到进程后 `jstat`发现一直FullGC
+3. `如果不能重启该实例`：(流量还会打到该实例)
+   1. 启动日志可能会打印：
+      Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+      从而定位代码位置
+   2. 禁止尝试获取hprof文件 获取hprof文件jmap -dump 会触发长时间 STW
+      进程会更加崩溃加重宕机风险
+   3. 可以jstack jstat 小范围监控排查
+   4. 等待运维调度流量切走该实例，切换为`可重启实例`流程再采集 dump
+4. `可以重启该实例`：流量已转移其他节点(故障转移) 线上流量刚切走时 此时流量刚切走 没有业务 又内存使用很大 此时生成dump文件是采集最佳时机 
+   1. jmap -dump:format=b,file=heap0702.hprof <pid>
+      (在服务器上获取堆内存dump文件 .hprof快照文件 存储dump堆信息 该命令回车后生成当前正常运行瞬间的堆)
+      (手动jmap适用场景：内存持续偏高、疑似泄漏但还没 OOM，主动抓堆分析)
+   2. 安装Eclipse MAT(内存分析工具)
+      (替代方案：使用Java VisualVM分析 有一个visual GC插件 安装/激活该插件 看到堆空间使用情况)
+   3. 使用MAT分析hprof文件 -> 帮助定位问题 定位代码位置
+      检查代码内存泄露、大对象等
+      检查jvm进程堆内存大小是否合理
+5. `复盘`
+   1. 增加jvm启动参数 用于自动生成堆内存dump文件，兜底操作
+      -XX:+HeapDumpOnOutOfMemoryError  -XX:HeapDumpPath=heap/heapdump.hprof
+      只在发生 OOM（java.lang.OutOfMemoryError）时才自动生成堆转储文件(只要生成dump就会STW)；内存再高、只要没抛出 OOM，不会生成 dump
 
 
 #### 请求接口慢 / 偶发超时
@@ -110,13 +124,12 @@
    是否有必要网关全局限流 防止突发流量打垮业务服务
    代码是否需要同步改异步
 
-
-一个接口请求慢可以引申出很多知识点，如网关、jvm、数据库调优、redis、全局链路追踪、rpc、arthas、linux命令、rpc的熔断降级。
-一个接口慢 = 整套微服务技术栈全链路缩影
+一个`接口请求慢`可以引申出很多知识点，
+如网关、jvm、数据库调优、redis、全局链路追踪、rpc、arthas、linux命令、rpc的熔断降级
+一个接口慢 堪称 整套微服务技术栈全链路缩影
 `线上问题排查方式` 和 `接口慢排查方式` 大部分技术点、排查方式都是高度重合的
 
-
-接口慢排查命令总结：
+`接口慢排查命令总结`：
 1. (操作系统视角)查jvm占用cpu、物理运行内存：top -pid jvm进程PID
 2. 查磁盘IO高不高 磁盘忙不忙
 3. 获取进程PID jps -l
