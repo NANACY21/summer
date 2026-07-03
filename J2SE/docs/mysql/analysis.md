@@ -138,6 +138,10 @@ FROM mysql.slow_log ORDER BY start_time DESC;
         2. 选择合适的连接类型：根据业务需求选择 INNER JOIN、LEFT JOIN 等
         3. 小表驱动大表：MySQL 优化器通常会自动选择，但在某些情况下可以使用 STRAIGHT_JOIN 手动指定驱动表
     5. 子查询优化 排序优化 group by优化 分页查询优化
+5. `优化sql语句完整流程`：
+   1. 上线前 灌完数据
+   2. `analyze table 表名;`刷新统计信息 (让explain分析更准确)
+   3. 再针对性优化sql
 
 
 #### 水平分表

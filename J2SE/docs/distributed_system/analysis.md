@@ -90,17 +90,21 @@
    4. 等待运维调度流量切走该实例，切换为`可重启实例`流程再采集 dump
 4. `可以重启该实例`：流量已转移其他节点(故障转移) 线上流量刚切走时 此时流量刚切走 没有业务 又内存使用很大 此时生成dump文件是采集最佳时机 
    1. jmap -dump:format=b,file=heap0702.hprof <pid>
-      (在服务器上获取堆内存dump文件 .hprof快照文件 存储dump堆信息 该命令回车后生成当前正常运行瞬间的堆)
+      (在服务器上获取堆快照 堆内存dump文件 .hprof快照文件 存储dump堆信息 该命令回车后生成当前正常运行瞬间的堆)
       (手动jmap适用场景：内存持续偏高、疑似泄漏但还没 OOM，主动抓堆分析)
    2. 安装Eclipse MAT(内存分析工具)
       (替代方案：使用Java VisualVM分析 有一个visual GC插件 安装/激活该插件 看到堆空间使用情况)
    3. 使用MAT分析hprof文件 -> 帮助定位问题 定位代码位置
-      检查代码内存泄露、大对象等
+      检查代码内存泄露、大对象等 静态集合、threadlocal没清理、
       检查jvm进程堆内存大小是否合理
-5. `复盘`
+5. `复盘`提前监控 提前告警 避免线上事故
    1. 增加jvm启动参数 用于自动生成堆内存dump文件，兜底操作
       -XX:+HeapDumpOnOutOfMemoryError  -XX:HeapDumpPath=heap/heapdump.hprof
       只在发生 OOM（java.lang.OutOfMemoryError）时才自动生成堆转储文件(只要生成dump就会STW)；内存再高、只要没抛出 OOM，不会生成 dump
+   2. 增加jvm启动参数 GC 日志参数 持久输出完整 GC 日志文件
+      方便看gc日志
+   3. 设置合理jvm参数 不同业务类型堆内存配比 回收器选型 元空间大小
+   4. jvm常态化巡检 监控内存情况、gc日志情况
 
 
 #### 请求接口慢 / 偶发超时
