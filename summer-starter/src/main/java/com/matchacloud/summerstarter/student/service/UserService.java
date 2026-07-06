@@ -2,13 +2,31 @@ package com.matchacloud.summerstarter.student.service;
 
 import com.matchacloud.summerstarter.student.domain.entity.User;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * spring事务处理，有操作日志，有问题可以重执行日志，这是spring对事务管理的支持
+ * <p>
+ * 事务分类
+ * 1.编程式事务 需要写代码实现
+ * 2.声明式事务 基于注解 或 基于xml
+ * 注意:在使用声明式事务管理时，确保你的类被 Spring 容器管理，即类上有 @Component 或者 @Service 等注解，或者类是通过 @Bean 方法创建的。此外还需要在配置文件中配置事务管理器。
+ * <p>
  * 事务注解:
- * 方法内的所有数据库操作都会在同一个事务中执行
- * 指定事务传播行为、事务隔离级别
+ * 在服务层的方法上使用 @Transactional 注解来声明事务：
+ * 1.利用aop机制使该Java方法内的所有db操作在一个事务里
+ * 2.方法执行前开启事务，方法执行成功后提交事务，方法抛出异常则回滚事务
+ * 3.可以让开启事务提交回滚事务的代码从业务代码中剥离
+ * <p>
+ * Transactional注解的属性含义：
+ * propagation：指定事务传播行为 多个声明事务的方法相互调用的时候如何处理
+ * isolation：指定事务隔离级别
+ * readOnly：指定事务是否为只读
+ * timeout：指定事务超时时间
+ * rollbackFor：指定需要进行回滚的异常类型
+ * noRollbackFor：不需要进行回滚的异常类型
  * <p>
  * 事务传播行为：
  * 1.事务传播行为主要是针对一个事务方法调用另一个事务方法的场景所采取的处理措施，但并不局限于此
@@ -104,5 +122,45 @@ public class UserService {
     @Transactional
     public void call() {
         required();
+    }
+
+    /**
+     * 使用数据库默认的隔离级别
+     */
+    @Transactional(isolation = Isolation.DEFAULT)
+    public void isolationDefault() {
+
+    }
+
+    /**
+     * 指定隔离级别：读未提交
+     */
+    @Transactional(isolation = Isolation.READ_UNCOMMITTED)
+    public void isolationRuc() {
+
+    }
+
+    /**
+     * 指定隔离级别：读已提交
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void isolationRc() {
+
+    }
+
+    /**
+     * 指定隔离级别：可重复读
+     */
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    public void isolationRr() {
+
+    }
+
+    /**
+     * 指定隔离级别：串行化
+     */
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    public void isolationS() {
+
     }
 }
