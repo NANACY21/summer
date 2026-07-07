@@ -19,17 +19,11 @@
    这时，如果依然使用synchronized关键字显然不能再保护共享资源，这时就需要用到分布式锁，一个进程修改数据时
    其他进程不能修改这个数据，分布式锁就是解决这个问题的  
 
-###### 分布式锁实现方案1(基于mysql)
-1. `基于mysql悲观锁`：类似多线程并发的同步关键字，多个客户端请求同时访问不同进程，
-   多个进程并发访问数据库，对于修改的记录(共享资源)，修改前加排他锁，类似同步锁，
-   进程1获取到了锁执行sql，(其实本质就是mysql多个连接的并发) 进程2获取不到锁则作出响应。
-   mysql innodb存储引擎，select for update，查询结果的数据被锁定(启用了排他锁 获取到了锁)，
-   必须当前事务提交之后释放锁，这时其他阻塞的连接才能执行  
-2. `基于mysql乐观锁`：乐观并发控制，不使用锁，使用版本号的概念，
-   每次数据更新会伴随一个版本号。有点像cas，volatile
-
-###### 分布式锁实现方案2(基于Redis)
-[Redis实现分布式锁](../redis/redis.md)
+###### 分布式锁实现方案
+1. 基于mysql
+   [mysql实现分布式锁](../../../summer-starter/src/main/java/com/matchacloud/summerstarter/distlock/LockTest.java)
+2. 基于Redis
+   [Redisson分布式锁](../../../summer-starter/src/main/java/com/matchacloud/summerstarter/distlockredis/RedisDistLock.java)
 
 
 #### 分布式事务

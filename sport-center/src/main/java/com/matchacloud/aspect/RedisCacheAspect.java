@@ -1,7 +1,6 @@
 package com.matchacloud.aspect;
 
 import com.matchacloud.annotation.RedisCache;
-import com.matchacloud.service.RedisService;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -25,40 +24,12 @@ import java.lang.reflect.Method;
 @Aspect
 public class RedisCacheAspect {
 
-    @Autowired
-    private RedisService redisService;
+
 
     // SpEL表达式解析器
     private final ExpressionParser parser = new SpelExpressionParser();
     // 参数名发现器
     private final DefaultParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
-
-    /**
-     * 环绕通知：实现缓存逻辑
-     */
-    @Around("@annotation(redisCache)")
-    public Object around(ProceedingJoinPoint joinPoint, RedisCache redisCache) throws Throwable {
-        // 1. 生成缓存键
-        String cacheKey = generateCacheKey(joinPoint, redisCache);
-
-        // 2. 检查缓存是否存在
-        Object result = redisService.get(cacheKey, Object.class);
-        if (result != null) {
-            return result; // 缓存命中，直接返回
-        }
-
-        // 3. 缓存未命中，执行原方法
-        result = joinPoint.proceed();
-
-        // 4. 处理缓存逻辑（忽略空值）
-        if (redisCache.ignoreNull() && result == null) {
-            return null;
-        }
-
-        // 5. 存入缓存
-        redisService.set(cacheKey, result, redisCache.timeout(), redisCache.unit());
-        return result;
-    }
 
     /**
      * 生成缓存键（支持SpEL表达式）

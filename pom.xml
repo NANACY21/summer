@@ -48,11 +48,6 @@
                 <artifactId>spring-boot-starter-web</artifactId>
                 <version>2.7.18</version>
             </dependency>
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-data-redis</artifactId>
-                <version>2.7.18</version>
-            </dependency>
 
             <!-- 数据库相关 -->
             <dependency>
@@ -72,13 +67,6 @@
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-boot-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
-            </dependency>
-
-            <!-- Redis客户端 -->
-            <dependency>
-                <groupId>io.lettuce</groupId>
-                <artifactId>lettuce-core</artifactId>
-                <version>${redis.client.version}</version>
             </dependency>
 
             <!-- 工具类 -->
@@ -104,6 +92,13 @@
                 <groupId>io.springfox</groupId>
                 <artifactId>springfox-boot-starter</artifactId>
                 <version>${swagger.version}</version>
+            </dependency>
+
+            <!-- SpringBoot2.7.18 专用Redisson Starter -->
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
+                <version>3.23.5</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

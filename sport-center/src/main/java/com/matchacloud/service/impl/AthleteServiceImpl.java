@@ -5,7 +5,6 @@ import com.matchacloud.constant.RedisKeyConstant;
 import com.matchacloud.entity.Athlete;
 import com.matchacloud.mapper.AthleteMapper;
 import com.matchacloud.service.AthleteService;
-import com.matchacloud.service.RedisService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,14 +16,13 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class AthleteServiceImpl extends BaseServiceImpl<AthleteMapper, Athlete> implements AthleteService {
 
-    @Autowired
-    private RedisService redisService;
+
 
     @Override
     public Athlete getAthleteById(Long id) {
         // 1. 先查缓存
         String cacheKey = RedisKeyConstant.ATHLETE_INFO + id;
-        Athlete athlete = redisService.get(cacheKey, Athlete.class);
+        Athlete athlete = new Athlete();//缓存里的数据
         if (athlete != null) {
             return athlete;
         }
@@ -34,7 +32,7 @@ public class AthleteServiceImpl extends BaseServiceImpl<AthleteMapper, Athlete> 
 
         // 3. 存入缓存（设置2小时过期）
         if (athlete != null) {
-            redisService.set(cacheKey, athlete, 2, TimeUnit.HOURS);
+            //向缓存写数据 .set(cacheKey, athlete, 2, TimeUnit.HOURS);
         }
         return athlete;
     }
