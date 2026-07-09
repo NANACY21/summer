@@ -38,7 +38,6 @@ public class RedisDistLock {
 
     // 注入第一个客户端 redissonClient1
     @Autowired
-    //todo
     @Qualifier("redissonClient1")
     private RedissonClient redissonClient1;
 

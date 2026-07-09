@@ -80,6 +80,8 @@ undo、redo 两类事务日志是 MVCC、锁、事务隔离的底层支撑
    `页锁`可能死锁(互相锁数据页)、`行锁-记录锁`可能死锁、`行锁-间隙锁`可能死锁(两个事务同时读 再同时插入数据 会死锁)
    `死锁检测机制` 自动 看有没有环出现
    mysql发现死锁自动回滚一个成本低的事务
+   mysql两个事务 a事务 update id=1 update id=2 b事务 update id=2 update id=1 ab事务同时执行 产生死锁
+   mysql两个事务同时读一条数据 再同时修改这条数据 产生死锁
 2. 排查
    1. 通过`错误日志`看死锁信息
       事先确保`SHOW VARIABLES LIKE 'innodb_print_all_deadlocks';`开启，可在mysql配置文件中开启，开启该变量后发生死锁会记录在错误日志。

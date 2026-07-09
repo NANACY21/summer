@@ -94,7 +94,7 @@
 7. 依赖注入相关
    1. @Autowired 对构造函数、方法、字段等进行标注
       根据类型在容器中查找匹配的 Bean 并注入。如果有多个匹配的 Bean，还可以结合 @Qualifier 注解指定具体的 Bean 名称
-   2. @Qualifier 当存在多个相同类型的 Bean 时，@Autowired 无法确定具体注入哪个 Bean，此时可以使用 @Qualifier 注解指定要注入的 Bean 的名称
+   2. @Qualifier 当存在多个相同类型的 Bean 时(对应同一个类)，@Autowired 无法确定具体注入哪个 Bean，此时可以使用 @Qualifier 注解指定要注入的 Bean 的名称
 8. 切面编程相关
    1. @Aspect 用于定义切面类，在 Spring Boot 中结合 AOP（面向切面编程）可以实现日志记录、事务管理等功能。切面类中可以定义切点（@Pointcut）和通知（如 @Before、@After、@Around 等）
 9. 事务管理相关
@@ -104,8 +104,15 @@
 
 ### @Autowired和@Resource注解区别
 如何找到要注入的bean，`byname` 和 `bytype` 两种方式
-1. `byname` 根据唯一标识符
-2. `bytype` 通过匹配bean的类型来找到要注入的bean
+1. `Resource` `byname` 根据唯一标识符
+   1. 注解写 @Resource(name = "xxx")：强制只按 beanName 查找，类型只是校验，名字不对直接报错
+   2. 不写 name：自动拿字段名当作 beanName 查找
+   3. 同名 Bean 找不到时，才降级按类型匹配
+2. `Autowired`
+   1. 根据字段 / 参数类型去 IOC 容器匹配所有同类型 Bean
+   2. 若只有 1 个符合类型，直接注入
+   3. 多个同类型候选 有@Qualifier("beanName")：按名称精准匹配 无 Qualifier，找加了@Primary的 Bean
+      都没有 -> 抛 NoUniqueBeanDefinitionException
 
 ### SpringBoot中Servlet是线程安全吗
 1. 请求打到servlet实例，servlet为每个请求创建一个线程来处理请求

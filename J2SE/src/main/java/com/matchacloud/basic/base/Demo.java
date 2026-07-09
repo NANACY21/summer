@@ -54,13 +54,21 @@ public class Demo {
     /**
      * Object类的方法:equals()
      * <p>
-     * 重写equals()目的:判断俩对象是否逻辑相等
-     * 规定:逻辑相同的对象 => 哈希码一定也必须相同(怎么写以保证)
-     * 对象的哈希码相同时不一定逻辑相同,哈希冲突(hash码相同)时才调用equals()判断对象是否逻辑相同
+     * 重写equals()目的：
+     * 判断俩对象是否逻辑相等，继承的Object的equals()比的是内存地址
+     * Set集合里是User对象，要求Set集合里的用户不能重复，如果两个User对象ID相同，但没重写equals()，
+     * 内存地址不同，判定不相等都加入了Set集合，导致Set集合里存在重复ID的User对象->有问题。
      * <p>
-     * 为什么重写equals必须同时重写hashcode?
-     * 若只重写equals没重写hashCode,可能会导致两个逻辑相等的对象计算出的哈希值不同,哈希值不同hashset会直接放入,
-     * 从而出现hashset存在逻辑相同的对象,
+     * 为什么重写equals必须同时重写hashcode：
+     * 1.若只重写equals没重写hashCode，默认 hashCode() 是 Object 原生实现：根据对象内存地址生成哈希值
+     * 两个逻辑相等、但地址不同的对象，原生 hashCode() 算出不同哈希值，哈希值不同hashset会直接放入
+     * 2.Java规范：如果两个对象 equals 返回 true，它们的 hashCode 必须相等(怎么写以保证该Java规范)
+     * <p>
+     * set集合put对象流程：
+     * 1.哈希值不同 不比较equals()直接放入
+     * 2.哈希冲突(hash码相同)时才调用equals()判断对象是否逻辑相同
+     * <p>
+     * 对象的哈希码相同时不一定逻辑相同
      *
      * @param obj
      * @return

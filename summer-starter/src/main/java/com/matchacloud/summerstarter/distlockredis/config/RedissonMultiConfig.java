@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Configuration;
 public class RedissonMultiConfig {
 
     // 第一个客户端 redissonClient1
+    // @Bean 不手动指定名称时，默认 beanName = 方法名
     @Bean(destroyMethod = "shutdown")
     public RedissonClient redissonClient1() {
         Config config = new Config();
