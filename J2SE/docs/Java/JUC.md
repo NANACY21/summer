@@ -119,10 +119,7 @@
 注意：锁 和暂停/唤醒 是完全两个东西  
 
 ###### 集合的线程安全
-1. 集合类线程不安全的场景 有并发写 并发读 读写问题  
-2. 线程安全的vector 使用同步关键字 是悲观锁 性能可能不好  
-3. CopyOnWriteArrayList线程安全 其底层原理：写时复制技术(类似git创建多个分支 同时修改 然后合并 乐观锁)  
-4. hashset/hashmap线程不安全 解决方案：CopyOnWriteArraySet ConcurrentHashMap
+[集合的线程安全](../../src/main/java/com/matchacloud/basic/thread/collect/ThreadSafe.java)
 
 ###### 创建线程方式
 [创建线程方式](../../src/main/java/com/matchacloud/basic/thread/createthread/MyThread.java)
