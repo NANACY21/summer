@@ -45,6 +45,9 @@ OOM：JVM运行内存满了
    报错：`java.lang.OutOfMemoryError: unable to create new native Thread`
    可能原因：线程太多导致
 
+###### JVM常见异常
+[JVM常见异常](./JVM_common_Error.md)
+
 ###### 调优监控的依据
 1. 运行日志
 2. 异常堆栈

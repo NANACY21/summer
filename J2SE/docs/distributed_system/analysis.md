@@ -62,7 +62,11 @@
     4. 网络问题
     5. 磁盘 I/O 压力
 
-极简排查方式：cpu高排查命令：arthas thread -n、jstat。cpu高原因：死循环、内存泄漏等
+
+#### CPU高极简排查方式
+1. arthas dashboard或thread -n如果发现cpu占用率高 说明业务线程极度占用CPU，可能代码死循环
+2. 如果arthas dashboard或thread -n如果发现cpu占用不高，可能GC线程极度占用CPU，可能在频繁GC，jstat看gc次数，可能OOM、内存泄漏
+3. 堆快照分析
 
 
 #### 分布式系统全身检查
