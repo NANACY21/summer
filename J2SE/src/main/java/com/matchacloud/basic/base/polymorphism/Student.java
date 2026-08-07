@@ -19,6 +19,12 @@ import com.matchacloud.basic.base.vehicle.Vehicle;
 public class Student extends Person implements Consumer {
     private String school;//该学生所在学院
 
+    private int scoreTotal;
+
+    private long id;
+
+    private String name;
+
     public Student(String school) {
         super();
         this.school = school;
@@ -107,5 +113,29 @@ public class Student extends Person implements Consumer {
 
         BoyFriend b = new BoyFriend();
         GirlFriend g = new GirlFriend();
+    }
+
+    public int getScoreTotal() {
+        return scoreTotal;
+    }
+
+    public void setScoreTotal(int scoreTotal) {
+        this.scoreTotal = scoreTotal;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }
